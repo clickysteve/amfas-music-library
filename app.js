@@ -649,7 +649,7 @@ function paintHearts(trackId) {
 function showNowPlaying(track) {
   var el = document.getElementById('now');
   if (!track) {
-    el.innerHTML = '<h2>Have a sweet</h2><p>Press one to hear it, or let the mouth choose.</p>';
+    el.innerHTML = '<h2>Have a sweetie</h2><p>Press one to hear it, or let the mouth choose.</p>';
     return;
   }
   el.innerHTML = '<h2>' + escapeHtml(track.finalName || track.title) + '</h2>' + blurb(track);
