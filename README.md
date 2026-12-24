@@ -6,14 +6,15 @@ All tracks are free for non-commercial use under a [Creative Commons CC BY-NC-SA
 
 **Live site:** [musiclibrary.allmyfriendsaresynths.com](https://musiclibrary.allmyfriendsaresynths.com/)
 
-**Version:** 2.4.0 ([changelog](CHANGELOG.md))
+**Version:** 3.0.0 ([changelog](CHANGELOG.md))
 
 ## Features
 
 - **Live data from Notion** — track listings are pulled in real-time from a Notion database via a Cloudflare Worker API, so updates to the database appear on the site immediately
 - **Audio previews** — high-quality WAV streaming directly from Dropbox, with play/pause, progress scrubbing, and time display
 - **Search** — filter tracks by name, gear, or feel in real-time
-- **Tag filtering** — preset filter buttons (Electronic, Ambient, Dark, Glitchy, Has Vocals, Has Audio) plus clickable tags on each track card for ad-hoc filtering
+- **Moods and tags**: every track gets one flavour (Dreamy, Sunny, Dancey, Heavy, Dark, Odd) worked out from its feel tags, which decides what its sweet looks like and can be filtered by; plus Vocals, New, Favourites and Everything, and clickable tags on each track
+- **Spit one out**: the mouth chews and spits out a random track, or five that play through, from whatever the filters leave
 - **Download links** — direct Dropbox download links for each track
 - **Instant waveforms & durations** — pre-baked into `waveforms.json` by `tools/generate_waveforms.py`, so no client-side audio decoding is needed
 - **Audio analysis** — musical key, loudness, and energy for every track, baked into `analysis.json` by `tools/generate_analysis.py`; powers key badges, energy sorting, and key search (auto-detected BPM is stored too, but kept backend-only as it's unreliable on this material)
@@ -25,7 +26,7 @@ All tracks are free for non-commercial use under a [Creative Commons CC BY-NC-SA
 - **"More like this"** — tag-based suggestions on the currently playing track
 - **Embed widget** — every track has a copy-paste iframe embed (`embed.html`) for use on other sites
 - **Media Session support** — lock-screen and hardware-key playback controls
-- **No build step** — plain static files hosted on GitHub Pages
+- **No build step** — plain static files hosted on GitHub Pages: `index.html` (the page), `style.css`, `app.js` (data, player, filters, list), `mouth.js` (the mouth, tongue, sky and spitting) and `lips.js` (how lips are drawn, from ECHOLALIA). Fonts are Modak and Jost, in `fonts/`
 
 ## Architecture
 
@@ -67,7 +68,7 @@ Set your `NOTION_SECRET` as an encrypted environment variable in the Cloudflare 
 
 ### 3. Front-end
 
-Update the `API_URL` constant in `index.html` to point to your Cloudflare Worker URL, then enable GitHub Pages (Settings > Pages > Deploy from branch > main).
+Update the `API_URL` constant in `app.js`, `map.html` and `embed.html` to point to your Cloudflare Worker URL, then enable GitHub Pages (Settings > Pages > Deploy from branch > main).
 
 ### Audio Hosting
 

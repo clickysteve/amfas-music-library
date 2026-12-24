@@ -6,27 +6,28 @@
 <title>AMFAS Music Library embed</title>
 <meta name="robots" content="noindex">
 <style>
-  :root { --bg: #0c0a07; --card: #1a1608; --border: #322d18; --text: #f0ede4; --muted: #8a8470; --acid: #ffaa00; --hot: #ff4400; }
+  @font-face { font-family: Modak; src: url(fonts/modak.woff2) format('woff2'); font-display: swap; }
+  @font-face { font-family: Jost; font-weight: 500; src: url(fonts/jost-500.woff2) format('woff2'); font-display: swap; }
+  @font-face { font-family: Jost; font-weight: 700; src: url(fonts/jost-700.woff2) format('woff2'); font-display: swap; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; }
-  body { background: var(--bg); color: var(--text); font-family: 'Space Mono', ui-monospace, Menlo, Consolas, monospace; font-size: 13px; overflow: hidden; }
-  .embed { height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 0.45rem; padding: 0.7rem 1rem; border: 1px solid var(--border); }
-  .row { display: flex; align-items: center; gap: 0.7rem; min-width: 0; }
-  .play { width: 40px; height: 40px; border-radius: 50%; background: var(--acid); border: none; color: #000; font-size: 15px; cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: transform 0.15s, opacity 0.15s; }
-  .play:hover { opacity: 0.85; transform: scale(1.06); }
+  body { color: #2b0f33; font: 500 15px/1.25 Jost, Futura, sans-serif; overflow: hidden; }
+  .embed { height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 10px 16px; background: #fff1d0; border: 5px solid #2b0f33; border-radius: 26px; }
+  .row { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .play { min-width: 66px; height: 44px; border: 3px solid #2b0f33; border-radius: 24px; background: #ee2b2b; color: #fff; font-size: 17px; cursor: pointer; flex-shrink: 0; }
+  .play:hover { background: #c91d1d; }
   .info { min-width: 0; flex: 1; }
-  .title { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .credit { font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .credit a { color: var(--acid); text-decoration: none; }
-  .credit a:hover { text-decoration: underline; }
-  .time { font-size: 10px; color: var(--muted); white-space: nowrap; flex-shrink: 0; }
-  canvas.wave { width: 100%; height: 30px; cursor: pointer; display: block; }
-  .prog { width: 100%; height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; cursor: pointer; align-self: center; }
-  .prog > div { height: 100%; width: 0; background: var(--acid); }
-  .msg { color: var(--muted); text-align: center; padding: 1rem; font-size: 12px; }
-  .msg.error { color: var(--hot); }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .spinning { display: inline-block; animation: spin 1s linear infinite; }
+  .title { font-weight: 700; font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .credit { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  a { color: inherit; }
+  .time { font-size: 13px; white-space: nowrap; flex-shrink: 0; }
+  canvas.wave { width: 100%; height: 38px; cursor: pointer; display: block; }
+  .prog { width: 100%; height: 10px; background: #c9aec4; border-radius: 5px; overflow: hidden; cursor: pointer; }
+  .prog > div { height: 100%; width: 0; background: #ee2b2b; }
+  .msg { text-align: center; font-weight: 700; }
+  :focus-visible { outline: 4px solid #2f6bff; outline-offset: 2px; }
+  @keyframes suck { 50% { opacity: .55; } }
+  .spinning { animation: suck .8s infinite; }
 </style>
 </head>
 <body>
@@ -83,10 +84,10 @@ function renderPlayer() {
   var dur = BAKED && BAKED[TRACK.id] && BAKED[TRACK.id].d;
   document.getElementById('app').innerHTML =
     '<div class="row">'
-    + '<button class="play" id="play" title="Play / Pause">&#9654;</button>'
+    + '<button class="play" id="play" title="Play or pause">&#9654;</button>'
     + '<div class="info">'
     + '<div class="title">' + escapeHtml(name) + '</div>'
-    + '<div class="credit">by <a href="' + permalink + '" target="_blank" rel="noopener">allmyfriendsaresynths</a> &middot; CC BY-NC-SA 4.0 &middot; <a href="' + SITE_URL + '" target="_blank" rel="noopener">music library &#x2197;</a></div>'
+    + '<div class="credit"><a href="' + permalink + '" target="_blank" rel="noopener">allmyfriendsaresynths</a>, CC BY-NC-SA 4.0. <a href="' + SITE_URL + '" target="_blank" rel="noopener">More free music</a></div>'
     + '</div>'
     + '<span class="time" id="time">' + (dur ? '0:00 / ' + fmt(dur) : '') + '</span>'
     + '</div>'
@@ -156,19 +157,23 @@ function draw() {
   var points = BAKED[TRACK.id].w;
   var dpr = window.devicePixelRatio || 1;
   var w = canvas.offsetWidth || 300;
-  var h = 30;
+  var h = 38;
   canvas.width = w * dpr;
   canvas.height = h * dpr;
   var ctx = canvas.getContext('2d');
   ctx.scale(dpr, dpr);
-  var gap = w / points.length;
-  var barW = Math.max(1, gap - 0.5);
   ctx.clearRect(0, 0, w, h);
-  for (var i = 0; i < points.length; i++) {
-    var barH = Math.max(2, points[i] * (h - 4));
-    ctx.fillStyle = (i / points.length <= pct) ? '#ffaa00' : 'rgba(50,45,24,0.8)';
-    ctx.fillRect(i * gap, (h - barH) / 2, barW, barH);
-  }
+  // One solid shape, drawn twice: the played part over the rest
+  var shape = new Path2D();
+  points.forEach(function(p, i) { shape.lineTo(i / (points.length - 1) * w, h / 2 - 1.5 - p * (h / 2 - 2)); });
+  points.slice().reverse().forEach(function(p, i) { shape.lineTo(w - i / (points.length - 1) * w, h / 2 + 1.5 + p * (h / 2 - 2)); });
+  ctx.fillStyle = '#c9aec4';
+  ctx.fill(shape);
+  ctx.beginPath();
+  ctx.rect(0, 0, w * pct, h);
+  ctx.clip();
+  ctx.fillStyle = '#ee2b2b';
+  ctx.fill(shape);
 }
 window.addEventListener('resize', draw);
 

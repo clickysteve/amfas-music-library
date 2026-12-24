@@ -104,15 +104,21 @@ test('sorts by energy, highest RMS first', async ({ page }) => {
   await expect(page.locator('.track-title').first()).toHaveText('Track11'); // highest rms in fixture
 });
 
-test('tag filter buttons and URL state sync', async ({ page }) => {
+test('mood buttons, tag links and URL state sync', async ({ page }) => {
   await page.goto('/');
-  await page.click('.filter-btn[data-filter="ambient"]');
+  await page.click('.mood-btn[data-mood="dreamy"]'); // the ambient one
   await expect(page.locator('.track-card')).toHaveCount(1);
-  expect(page.url()).toContain('filter=ambient');
-  // And the reverse: arriving with a filter param applies it
+  expect(page.url()).toContain('mood=dreamy');
+  // And the reverse: arriving with a mood applies it
+  await page.goto('/?mood=dark');
+  await expect(page.locator('.mood-btn[data-mood="dark"]')).toHaveClass(/active/);
+  await expect(page.locator('.track-card')).toHaveCount(1);
+  // Links to a feel tag, from before there were moods, still work
   await page.goto('/?filter=dark');
-  await expect(page.locator('.filter-btn[data-filter="dark"]')).toHaveClass(/active/);
+  await expect(page.locator('#tag-chip')).toContainText('dark');
   await expect(page.locator('.track-card')).toHaveCount(1);
+  await page.click('#tag-chip');
+  await expect(page.locator('.track-card')).toHaveCount(N - 1);
 });
 
 test('duration filter uses baked durations', async ({ page }) => {
@@ -127,12 +133,12 @@ test('duration filter uses baked durations', async ({ page }) => {
 
 test('plays a track: mini player, pause via spacebar, sounds-like row', async ({ page }) => {
   await page.goto('/');
-  await page.locator('.play-btn').first().click();
+  await page.locator('.track-card', { hasText: 'Alpha Dark' }).locator('.play-btn').click();
   await expect(page.locator('#mini-player')).toHaveClass(/active/, { timeout: 15000 });
   await expect(page.locator('#mini-play')).toHaveText('▮▮');
   // Sound-based similarity row appears on the playing card
-  await expect(page.locator('.similar-row')).toContainText('sounds like');
-  await expect(page.locator('.similar-btn')).toHaveCount(2);
+  await expect(page.locator('.track-card .similar-row')).toContainText('sounds like');
+  await expect(page.locator('.track-card .similar-btn')).toHaveCount(2);
   // Spacebar pauses
   await page.keyboard.press('Space');
   await expect(page.locator('#mini-play')).toHaveText('▶');
@@ -171,6 +177,47 @@ test('"/" focuses search and back-to-top appears after scrolling', async ({ page
   await expect(page.locator('#top-btn')).toHaveClass(/visible/);
   await page.click('#top-btn');
   await expect.poll(() => page.evaluate(() => window.scrollY), { timeout: 5000 }).toBeLessThan(100);
+});
+
+test('the mouth spits out one, and a handful that plays through', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#spit-from')).toHaveText(`From all ${N - 1} tracks`);
+  await page.click('#spit-one');
+  await expect(page.locator('#spat .sweet')).toHaveCount(1);
+  const id = await page.locator('#spat .sweet').getAttribute('data-track-id');
+  await expect(page.locator('#mini-play')).toHaveText('▮▮', { timeout: 15000 });
+  expect(await page.evaluate(() => currentTrackId)).toBe(id);
+  // It only picks from what the filters leave
+  await page.selectOption('#length-select', 'med');
+  await page.fill('#search', 'C major');
+  await expect(page.locator('#spit-from')).toContainText('From the 9');
+  await page.waitForTimeout(1400); // it finishes one mouthful before the next
+  await page.click('#spit-five');
+  await expect(page.locator('#spat .sweet')).toHaveCount(5);
+  const ids = await page.locator('#spat .sweet').evaluateAll((l) => l.map((e) => e.dataset.trackId));
+  expect(new Set(ids).size).toBe(5);
+  expect(ids).not.toContain(trackId(1));
+  expect(ids).not.toContain(trackId(3));
+  await page.click('#mini-next');
+  expect(ids).toContain(await page.evaluate(() => currentTrackId));
+  await page.click('#spat-swallow');
+  await expect(page.locator('#spat .sweet')).toHaveCount(0);
+});
+
+test('chewing leaves the tongue where it is', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.track-card')).toHaveCount(N - 1);
+  const tongueAt = () => page.evaluate(() => {
+    const p = document.querySelector('#mouth path[fill="#ff7f9f"]').getBoundingClientRect();
+    const m = document.querySelector('#mass').getBoundingClientRect();
+    return [p.left, p.right, p.bottom, m.top].map(Math.round).join();
+  });
+  const before = await tongueAt();
+  await page.click('#spit-one');
+  for (let i = 0; i < 12; i++) {
+    expect(await tongueAt()).toBe(before);
+    await page.waitForTimeout(80);
+  }
 });
 
 // ── Embed widget ──────────────────────────────────────────────────────────

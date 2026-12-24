@@ -5,6 +5,37 @@ Versioning is semantic-ish: patch bump for bug fixes and tweaks, minor bump
 for new features. The current version is declared in `index.html` (a
 `<meta name="version">` tag and the footer) and in `README.md`.
 
+## [3.0.0] - 2026-12-24
+
+A new look, after ECHOLALIA's Long Tongue: a big mouth sticks its tongue out
+down the whole page, and the tracks lie on it as sweets.
+
+### Added
+- The mouth sings along with whatever is playing.
+- "Spit one out" and "Or five": random picks, from whatever the filters
+  leave. A handful plays through on its own and can be favourited at once.
+  Replaces Shuffle.
+- Moods: each track gets one flavour from its feel tags, which decides its
+  colour and pattern, and can be filtered by (`?mood=dark`) and sorted by.
+  The loudest 40% come in a wrapper.
+- A short introduction next to the mouth; the full terms are in four panels
+  at the bottom.
+- The player bar has a waveform to seek in, a heart and a download link.
+- Favicon and a proper sharing image, both served from this repo.
+
+### Changed
+- Tags, gear, download, credit, link, embed and "sounds like" are inside each
+  sweet: playing it unwraps it, or press the arrow.
+- The Electronic, Ambient, Dark and Glitchy buttons made way for the moods.
+  Old links to them (`?filter=ambient`) still work, and so do tags.
+- The sound map and the embed widget match.
+- The page is split into `index.html`, `style.css`, `app.js`, `mouth.js` and
+  `lips.js`. Fonts are served from here instead of Google.
+
+### Fixed
+- `?sort=energy` links now sort by energy.
+- With nothing playing, Space presses the button that has the focus.
+
 ## [2.4.0] - 2026-08-24
 
 ### Added
